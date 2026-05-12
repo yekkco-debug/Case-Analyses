@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Case Analysis Worksheet Builder</title>
+  <style>
+    :root {
+      --bg: #f3efe7;
+      --panel: #fffdf8;
+      --panel-strong: #f8f2e8;
+      --ink: #1f2933;
+      --muted: #5c6773;
+      --accent: #8c4b2f;
+      --accent-dark: #6f3922;
+      --line: #d7c7b3;
+      --ok: #eef7f0;
+      --warn: #fff6e6;
+      --shadow: 0 20px 50px rgba(58, 38, 25, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(140, 75, 47, 0.14), transparent 28%),
+        linear-gradient(180deg, #f8f5ef 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1100px, calc(100% - 2rem));
+      margin: 2rem auto 3rem;
+    }
+
+    .hero,
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(140, 75, 47, 0.15);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -3rem -3rem auto;
+      width: 12rem;
+      height: 12rem;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(140, 75, 47, 0.18), rgba(140, 75, 47, 0));
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      max-width: 52rem;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card {
+      padding: 1.4rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-copy {
+      margin: 0 0 1.1rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .source-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .source-option {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1rem;
+      background: #fff;
+    }
+
+    .source-option input {
+      width: auto;
+      margin-right: 0.45rem;
+      transform: translateY(1px);
+    }
+
+    .source-option p {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.94rem;
+    }
+
+    .source-panel {
+      display: none;
+      margin-bottom: 1rem;
+    }
+
+    .source-panel.show {
+      display: block;
+    }
+
+    .upload-box {
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      padding: 1rem;
+      background: #fffaf4;
+    }
+
+    .file-meta {
+      margin-top: 0.7rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(140, 75, 47, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.4rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0.88rem 1.2rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fffaf5;
+      box-shadow: 0 12px 24px rgba(140, 75, 47, 0.22);
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary {
+      background: #efe6d8;
+      color: var(--ink);
+    }
+
+    .secondary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .note,
+    .message {
+      border-radius: 16px;
+      padding: 0.95rem 1rem;
+      line-height: 1.55;
+    }
+
+    .note {
+      background: var(--panel-strong);
+      border: 1px solid rgba(140, 75, 47, 0.12);
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    .message {
+      margin: 0 0 1rem;
+      background: var(--warn);
+      border: 1px solid #e9cf94;
+      display: none;
+    }
+
+    .message.show {
+      display: block;
+    }
+
+    .summary-shell {
+      min-height: 100%;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .summary {
+      background: linear-gradient(180deg, #fffdf9 0%, #fbf6ee 100%);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.3rem;
+      min-height: 24rem;
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+
+    .summary.empty {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      background:
+        linear-gradient(180deg, #fffdf9 0%, #fbf6ee 100%);
+    }
+
+    .summary-title {
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .summary h3 {
+      font-size: 1rem;
+      margin: 1rem 0 0.35rem;
+    }
+
+    .summary h3:first-child {
+      margin-top: 0;
+    }
+
+    .disclaimer {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page {
+        width: min(100% - 1rem, 1100px);
+        margin: 1rem auto 2rem;
+      }
+
+      .hero,
+      .card {
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <h1>Case Analysis Worksheet Builder</h1>
+      <p class="subtitle">
+        A structured worksheet for organising case law into a clear study summary. This tool helps you build your own analysis for exams and assignments without generating legal conclusions for you.
+      </p>
+    </section>
+
+    <section class="layout">
+      <article class="card">
+        <h2 class="section-title">Worksheet</h2>
+        <p class="section-copy">
+          Complete the fields below, then generate a formatted case summary. Example prompts are built in to help you get started.
+        </p>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+
+        <form id="caseForm">
+          <div>
+            <h3 class="section-title">Case Source</h3>
+            <p class="section-copy">
+              Choose how you want to bring the case into the worksheet. The source is for your own reference only. This app does not read the case and does not generate legal analysis for you.
+            </p>
+
+            <div class="source-switch" role="radiogroup" aria-label="Case source type">
+              <label class="source-option" for="sourcePaste">
+                <input id="sourcePaste" name="sourceType" type="radio" value="paste" checked>
+                Paste Case Content
+                <p>Paste the judgment extract, case note, or copied case text you want to work from.</p>
+              </label>
+
+              <label class="source-option" for="sourcePdf">
+                <input id="sourcePdf" name="sourceType" type="radio" value="pdf">
+                Attach PDF
+                <p>Upload a PDF of the case so you can keep your source and worksheet together in one place.</p>
+              </label>
+            </div>
+
+            <div id="pastePanel" class="source-panel show">
+              <div class="field full">
+                <label for="caseContent">Pasted case content</label>
+                <textarea id="caseContent" name="caseContent" placeholder="Example: Paste the facts, key passages, or selected parts of the judgment here for your own reference."></textarea>
+              </div>
+            </div>
+
+            <div id="pdfPanel" class="source-panel">
+              <div class="field full">
+                <label for="casePdf">Upload case PDF</label>
+                <div class="upload-box">
+                  <input id="casePdf" name="casePdf" type="file" accept="application/pdf,.pdf">
+                  <div id="fileMeta" class="file-meta">No PDF selected.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="field">
+              <label for="caseName">Case name</label>
+              <input id="caseName" name="caseName" type="text" placeholder="Example: Donoghue v Stevenson">
+            </div>
+
+            <div class="field">
+              <label for="courtYear">Court and year</label>
+              <input id="courtYear" name="courtYear" type="text" placeholder="Example: House of Lords, 1932">
+            </div>
+
+            <div class="field full">
+              <label for="areaOfLaw">Area of law</label>
+              <select id="areaOfLaw" name="areaOfLaw">
+                <option value="">Select an area of law</option>
+                <option>Contract</option>
+                <option>Tort</option>
+                <option>Constitutional Law</option>
+                <option>Property Law</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="materialFacts">Material facts</label>
+              <textarea id="materialFacts" name="materialFacts" placeholder="Example: Outline the key events, parties, and facts the court relied on."></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="legalIssues">Legal issues</label>
+              <textarea id="legalIssues" name="legalIssues" placeholder="What precise legal question did the court need to resolve?"></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="ratioDecidendi">Ratio decidendi</label>
+              <textarea id="ratioDecidendi" name="ratioDecidendi" placeholder="State the legal principle essential to the decision."></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="obiterDicta">Obiter dicta</label>
+              <textarea id="obiterDicta" name="obiterDicta" placeholder="Note any persuasive comments or observations not essential to the outcome."></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="courtReasoning">Court’s reasoning</label>
+              <textarea id="courtReasoning" name="courtReasoning" placeholder="Explain how the court moved from the facts and law to its conclusion."></textarea>
+            </div>
+
+            <div class="field full">
+              <label for="significance">Significance of the case</label>
+              <textarea id="significance" name="significance" placeholder="Example: Why does this decision matter for later cases, doctrine, or legal study?"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="generateBtn" class="primary">Generate Case Summary</button>
+            <button type="button" id="copyBtn" class="secondary" disabled>Copy Summary</button>
+            <button type="reset" id="resetBtn" class="secondary">Reset</button>
+          </div>
+        </form>
+
+        <p class="note">
+          Educational use only. This worksheet is designed to support student learning and organisation. It does not provide legal advice.
+        </p>
+      </article>
+
+      <aside class="card summary-shell">
+        <div>
+          <h2 class="section-title">Generated Summary</h2>
+          <p class="section-copy">
+            Your completed summary will appear here in a clean study format that you can review or copy.
+          </p>
+        </div>
+
+        <div id="summaryOutput" class="summary empty" aria-live="polite">
+          Fill in the worksheet, then click “Generate Case Summary” to build your case note.
+        </div>
+
+        <p class="disclaimer">
+          Disclaimer: For educational purposes only. Not legal advice.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const fields = [
+      { id: "caseName", label: "Case Name" },
+      { id: "courtYear", label: "Court and Year" },
+      { id: "areaOfLaw", label: "Area of Law" },
+      { id: "materialFacts", label: "Material Facts" },
+      { id: "legalIssues", label: "Legal Issues" },
+      { id: "ratioDecidendi", label: "Ratio Decidendi" },
+      { id: "obiterDicta", label: "Obiter Dicta" },
+      { id: "courtReasoning", label: "Court's Reasoning" },
+      { id: "significance", label: "Significance of the Case" }
+    ];
+
+    const form = document.getElementById("caseForm");
+    const generateBtn = document.getElementById("generateBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const summaryOutput = document.getElementById("summaryOutput");
+    const message = document.getElementById("message");
+    const sourceInputs = document.querySelectorAll('input[name="sourceType"]');
+    const pastePanel = document.getElementById("pastePanel");
+    const pdfPanel = document.getElementById("pdfPanel");
+    const caseContent = document.getElementById("caseContent");
+    const casePdf = document.getElementById("casePdf");
+    const fileMeta = document.getElementById("fileMeta");
+
+    function getSourceType() {
+      return document.querySelector('input[name="sourceType"]:checked').value;
+    }
+
+    function updateSourcePanels() {
+      const sourceType = getSourceType();
+      pastePanel.classList.toggle("show", sourceType === "paste");
+      pdfPanel.classList.toggle("show", sourceType === "pdf");
+    }
+
+    function getSourceSummary() {
+      if (getSourceType() === "paste") {
+        return caseContent.value.trim() ? "Reference source included: pasted case content." : "";
+      }
+
+      if (casePdf.files && casePdf.files[0]) {
+        return `Reference source included: PDF attached (${casePdf.files[0].name}).`;
+      }
+
+      return "";
+    }
+
+    function getValues() {
+      return fields.map((field) => {
+        const element = document.getElementById(field.id);
+        return {
+          label: field.label,
+          value: element.value.trim()
+        };
+      });
+    }
+
+    function showMessage(text) {
+      message.textContent = text;
+      message.classList.add("show");
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.classList.remove("show");
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderSummary(values) {
+      const title = values.find((item) => item.label === "Case Name")?.value || "Case Summary";
+      const sourceSummary = getSourceSummary();
+      const body = values
+        .filter((item) => item.value)
+        .map((item) => `<h3>${escapeHtml(item.label)}</h3><p>${escapeHtml(item.value).replace(/\n/g, "<br>")}</p>`)
+        .join("");
+      const sourceBlock = sourceSummary
+        ? `<h3>Case Source</h3><p>${escapeHtml(sourceSummary)}</p>`
+        : "";
+
+      summaryOutput.classList.remove("empty");
+      summaryOutput.innerHTML = `<div class="summary-title">${escapeHtml(title)}</div>${sourceBlock}${body}`;
+    }
+
+    function buildClipboardText(values) {
+      const parts = [];
+      const sourceSummary = getSourceSummary();
+
+      if (sourceSummary) {
+        parts.push(`Case Source\n${sourceSummary}`);
+      }
+
+      const fieldText = values
+        .filter((item) => item.value)
+        .map((item) => `${item.label}\n${item.value}`)
+        .join("\n\n");
+
+      if (fieldText) {
+        parts.push(fieldText);
+      }
+
+      return parts.join("\n\n");
+    }
+
+    generateBtn.addEventListener("click", () => {
+      const values = getValues();
+      const hasContent = values.some((item) => item.value);
+      const hasPastedSource = caseContent.value.trim().length > 0;
+      const hasPdfSource = casePdf.files && casePdf.files.length > 0;
+
+      if (!hasContent && !hasPastedSource && !hasPdfSource) {
+        showMessage("Please add some case material or complete at least one worksheet field before generating a case summary.");
+        summaryOutput.classList.add("empty");
+        summaryOutput.textContent = "Fill in the worksheet, then click “Generate Case Summary” to build your case note.";
+        copyBtn.disabled = true;
+        return;
+      }
+
+      clearMessage();
+      renderSummary(values);
+      copyBtn.disabled = false;
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const values = getValues();
+      const clipboardText = buildClipboardText(values);
+
+      if (!clipboardText) {
+        showMessage("Generate a summary first so there is something to copy.");
+        copyBtn.disabled = true;
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(clipboardText);
+        showMessage("Summary copied to clipboard.");
+      } catch (error) {
+        showMessage("Copy failed in this browser. Please select the summary text and copy it manually.");
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      window.requestAnimationFrame(() => {
+        clearMessage();
+        summaryOutput.classList.add("empty");
+        summaryOutput.textContent = "Fill in the worksheet, then click “Generate Case Summary” to build your case note.";
+        copyBtn.disabled = true;
+        fileMeta.textContent = "No PDF selected.";
+        document.getElementById("sourcePaste").checked = true;
+        updateSourcePanels();
+      });
+    });
+
+    form.addEventListener("input", () => {
+      if (message.classList.contains("show")) {
+        clearMessage();
+      }
+    });
+
+    sourceInputs.forEach((input) => {
+      input.addEventListener("change", () => {
+        updateSourcePanels();
+        clearMessage();
+      });
+    });
+
+    casePdf.addEventListener("change", () => {
+      if (casePdf.files && casePdf.files[0]) {
+        fileMeta.textContent = `Selected PDF: ${casePdf.files[0].name}`;
+      } else {
+        fileMeta.textContent = "No PDF selected.";
+      }
+      clearMessage();
+    });
+
+    updateSourcePanels();
+  </script>
+</body>
+</html>
